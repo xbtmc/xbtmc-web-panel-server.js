@@ -88,19 +88,29 @@ function audit(eventType, actor, target, details, messageId = null) {
     );
 }
 
+// FIREBASE_SERVICE_ACCOUNT is either the key's JSON itself or a path to the key file.
+// Error messages must never include the value: it contains a private key and ends up in the logs.
+function loadServiceAccount() {
+  const value = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (value.startsWith('{')) {
+    try { return JSON.parse(value); }
+    catch { throw new Error('FIREBASE_SERVICE_ACCOUNT is not valid JSON'); }
+  }
+  const file = path.resolve(value || path.join(ROOT, 'firebase-service-account.json'));
+  if (!fs.existsSync(file)) throw new Error('Service account file not found');
+  return require(file);
+}
+
 // Firebase Admin SDK is used only by this trusted backend. Never place service credentials in the website.
 let firestore;
 try {
-  const serviceAccountPath = path.resolve(process.env.FIREBASE_SERVICE_ACCOUNT || path.join(ROOT, 'firebase-service-account.json'));
   if (!admin.apps.length) {
-    if (!fs.existsSync(serviceAccountPath)) throw new Error(`Missing service account file: ${serviceAccountPath}`);
-    const serviceAccount = require(serviceAccountPath);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    admin.initializeApp({ credential: admin.credential.cert(loadServiceAccount()) });
   }
   firestore = admin.firestore();
 } catch (err) {
   console.error('[XBTMC] Firebase init failed:', err.message);
-  console.error('[XBTMC] Add web/firebase-service-account.json before starting the API.');
+  console.error('[XBTMC] Set FIREBASE_SERVICE_ACCOUNT to the service account JSON or a path to it.');
   process.exitCode = 1;
 }
 
@@ -283,7 +293,8 @@ server.on('upgrade', (req, socket, head) => {
 wss.on('connection', (ws, _req, session) => { ws.user = session.user; });
 
 const port = Number(process.env.PORT || 8787);
-const host = process.env.HOST || '127.0.0.1';
+// Railway reaches the app over the network, so loopback only is the default just for local runs.
+const host = process.env.HOST || (process.env.RAILWAY_ENVIRONMENT_ID ? '0.0.0.0' : '127.0.0.1');
 if (!firestore) {
   console.error('[XBTMC] API not started because Firebase is not configured.');
   process.exit(1);
