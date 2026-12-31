@@ -1,0 +1,20 @@
+{
+  "name": "xbtmc-webpanel",
+  "version": "1.1.0",
+  "private": true,
+  "description": "XBTMC WebPanel API and persistent chat archive",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.0",
+    "ws": "^8.18.0",
+    "dotenv": "^16.4.7"
+  }
+}

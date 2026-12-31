@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XBTMC WebPanel</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="#" onclick="show('home')"><span>XBT</span>MC</a><span class="live">● LIVE</span></header>
+<main id="login" class="login"><h1>Witaj w XBTMC</h1><p>Zaloguj się danymi konta administracyjnego Minecraft.</p><input id="nick" placeholder="Nick Minecraft"><input id="password" type="password" placeholder="Indywidualne hasło"><button onclick="login()">Zaloguj</button><p id="loginError"></p></main>
+<main id="app" hidden><nav><button onclick="show('home')">Główna</button><button onclick="show('chat')">Chat</button><button onclick="show('stats')">Statystyki</button><button onclick="logout()">Wyloguj</button></nav>
+<section id="home"><h1>Administracja XBTMC</h1><div class="tablewrap"><table><thead><tr><th>Nick</th><th>Ranga</th><th>Kille</th><th>Śmierci</th><th>Bany</th><th>Kicki</th></tr></thead><tbody id="adminRows"></tbody></table></div></section>
+<section id="chat" hidden><h1>Chat administracji</h1><div id="messages" class="messages"></div><form onsubmit="sendMessage(event)"><input id="messageInput" maxlength="500" placeholder="Napisz wiadomość..."><button>Wyślij</button></form></section>
+<section id="stats" hidden><h1>Statystyki administracji</h1><div id="statsCards" class="cards"></div></section></main>
+<script src="config.js"></script><script src="app.js"></script></body></html>
